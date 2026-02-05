@@ -50,6 +50,12 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (advice-add 'compile :around 'magda/compile-wrap-login-shell)
 (add-hook 'compilation-mode-hook 'magda/strip-login-shell-hook)
 
+(defun magda/match-paren (arg)
+  (interactive "p")
+  (cond ((looking-at "\\s(") (forward-list 1))
+        ((looking-back "\\s)") (backward-list 1))
+        (t (self-insert-command (or arg 1)))))
+
 (if (daemonp)
 	(add-hook 'after-make-frame-functions
 			  (lambda (frame)
@@ -59,20 +65,22 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
   (if (display-graphic-p)
 	  (magda/fonts)))
 
+(defun magda/move-window-to-edge (dir)
+  "Move current window to edge in direction DIR"
+  (let* ((buf (current-buffer)))
+    (delete-window (selected-window))
+    (let ((new-win
+           (pcase dir
+             ('left  (split-window (frame-root-window) nil 'left))
+             ('right (split-window (frame-root-window) nil 'right))
+             ('up    (split-window (frame-root-window) nil 'above))
+             ('down  (split-window (frame-root-window) nil 'below)))))
+      (set-window-buffer new-win buf)
+      (select-window new-win))))
+
 (blink-cursor-mode)
 (setq make-backup-files nil)
 (setq create-lockfiles nil)
-
-(global-set-key (kbd "M-&") 'with-editor-async-shell-command)
-(global-set-key (kbd "C-,") 'magda/duplicate-line)
-(global-set-key (kbd "<f4>") 'ibuffer)
-(global-set-key (kbd "C-c u") 'undo-only)
-(global-set-key (kbd "C-c r") 'undo-redo)
-(global-set-key (kbd "C-o") 'pop-global-mark)
-(global-set-key (kbd "C-c C-c") 'compile)
-
-(global-unset-key (kbd "C-z"))
-(global-unset-key (kbd "C-x C-b"))
 
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 (setq dired-isearch-filenames 'dwim)
@@ -157,12 +165,6 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
   :config
   (global-set-key (kbd "C-.") 'objed-activate))
 
-(defun match-paren (arg)
-  (interactive "p")
-  (cond ((looking-at "\\s(") (forward-list 1) (backward-char 1))
-        ((looking-at "\\s)") (forward-char 1) (backward-list 1))
-        (t (self-insert-command (or arg 1)))))
-
 (use-package wrap-region
   :ensure t
   :config
@@ -185,20 +187,8 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (put 'narrow-to-region 'disabled nil)
 (load-theme 'modus-operandi-tinted t)
 
-(defun magda/move-window-to-edge (dir)
-  "Move current window to edge in direction DIR"
-  (let* ((buf (current-buffer)))
-    (delete-window (selected-window))
-    (let ((new-win
-           (pcase dir
-             ('left  (split-window (frame-root-window) nil 'left))
-             ('right (split-window (frame-root-window) nil 'right))
-             ('up    (split-window (frame-root-window) nil 'above))
-             ('down  (split-window (frame-root-window) nil 'below)))))
-      (set-window-buffer new-win buf)
-      (select-window new-win))))
-
 (windmove-default-keybindings)
+(global-set-key (kbd "%") 'magda/match-paren)
 (global-set-key (kbd "C-c <left>")  (lambda () (interactive) (magda/move-window-to-edge 'left)))
 (global-set-key (kbd "C-c <right>") (lambda () (interactive) (magda/move-window-to-edge 'right)))
 (global-set-key (kbd "C-c <up>")    (lambda () (interactive) (magda/move-window-to-edge 'up)))
@@ -212,3 +202,14 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (global-set-key (kbd "C-c C-=") 'indent-region)
 (global-set-key (kbd "C-c v") (lambda () (interactive) (split-window-right) (other-window 1)))
 (global-set-key (kbd "C-c s") (lambda () (interactive) (split-window-below) (other-window 1)))
+
+(global-set-key (kbd "M-&")   'with-editor-async-shell-command)
+(global-set-key (kbd "C-,")   'magda/duplicate-line)
+(global-set-key (kbd "<f4>")  'ibuffer)
+(global-set-key (kbd "C-c u") 'undo-only)
+(global-set-key (kbd "C-c r") 'undo-redo)
+(global-set-key (kbd "C-o")   'pop-global-mark)
+(global-set-key (kbd "C-c C-c") 'compile)
+
+(global-unset-key (kbd "C-z"))
+(global-unset-key (kbd "C-x C-b"))
