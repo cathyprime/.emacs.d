@@ -92,7 +92,10 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (setq lazy-count-prefix-format "(%s/%s) ")
 (setq inhibit-startup-screen t)
 (setq search-whitespace-regexp ".*?")
+(prefer-coding-system 'utf-8-unix)
+(setq-default indent-tabs-mode nil)
 (setq-default tab-width 4)
+(setq-default buffer-file-coding-system 'unix)
 
 (blink-cursor-mode 0)
 (global-display-line-numbers-mode)
@@ -202,6 +205,12 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (global-set-key (kbd "C-c C-=") 'indent-region)
 (global-set-key (kbd "C-c v") (lambda () (interactive) (split-window-right) (other-window 1)))
 (global-set-key (kbd "C-c s") (lambda () (interactive) (split-window-below) (other-window 1)))
+(global-set-key (kbd "C-c g r") 'revert-buffer)
+
+(global-set-key (kbd "C-c =") 'enlarge-window)
+(global-set-key (kbd "C-c -") 'shrink-window)
+(global-set-key (kbd "C-c <") 'enlarge-window-horizontally)
+(global-set-key (kbd "C-c >") 'shrink-window-horizontally)
 
 (global-set-key (kbd "M-&")   'with-editor-async-shell-command)
 (global-set-key (kbd "C-,")   'magda/duplicate-line)
