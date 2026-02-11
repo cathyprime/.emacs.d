@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (setq custom-file "~/.emacs.d/custom.el")
 
 (add-to-list 'package-archives
@@ -28,27 +29,56 @@
 							 (load (locate-user-emacs-file "os.el") t)))
 
 (defun magda/compile-wrap-login-shell (orig-fun &rest args)
-  "Wrap the compile command in `bash --login -c` only for plink TRAMP projects.
-Does not modify `compile-command`, just passes a wrapped string to the original function."
+  "Wrap the compile command in `bash --login -c` only for plink TRAMP projects."
   (let ((cmd (or (car args) compile-command)))
     (if (and default-directory
              (string-prefix-p "/plink:" default-directory))
         (apply orig-fun
-               (list (format "bash --login -c %s"
-                             (shell-quote-argument cmd))))
+               (list (concat "bash --login -c " (shell-quote-argument cmd))))
       (apply orig-fun args))))
+
 
 (defun magda/strip-login-shell-hook ()
   "Strip leading `bash --login -c` from `compile-command` if in a plink TRAMP buffer."
   (when (and default-directory
              (string-prefix-p "/plink:Zone_" default-directory))
-    (message "Running compile in TRAMP plink buffer: %s" default-directory)
-    (when (and compile-command
-               (string-match "^bash --login -c \\(\"\\|'\\)\\(.*\\)\\1$" compile-command))
-      (setq compile-command (match-string 2 compile-command)))))
+    (when (and compile-command (string-prefix-p "bash --login -c " compile-command))
+      (let* ((wrapped (string-remove-prefix "bash --login -c " compile-command))
+             (args (split-string-and-unquote wrapped "\\\\ ")))
+        (setq compile-command (string-join args " "))))))
 
 (advice-add 'compile :around 'magda/compile-wrap-login-shell)
 (add-hook 'compilation-mode-hook 'magda/strip-login-shell-hook)
+
+(defun magda/magit-status-temp-tab ()
+  "Open Magit in a temporary tab that closes automatically.
+Enables `tab-bar-mode` if disabled, restores previous state,
+and closes the tab when quitting or killing Magit."
+  (interactive)
+  (let ((tab-mode-was-enabled (bound-and-true-p tab-bar-mode)))
+    (tab-bar-mode 1)
+    (tab-bar-new-tab)
+    (condition-case err
+        (let ((magit-buf (magit-status)))
+          (delete-other-windows)
+          (let ((close-tab-fn
+                 (lambda ()
+                   (when (tab-bar-tabs)
+                     (tab-bar-close-tab))
+                   (unless tab-mode-was-enabled
+                     (tab-bar-mode -1)))))
+            (with-current-buffer magit-buf
+              (add-hook 'kill-buffer-hook close-tab-fn nil t))
+            (advice-add 'quit-window :before
+                        (lambda (&rest _)
+                          (when (eq (current-buffer) magit-buf)
+                            (funcall close-tab-fn))))))
+      (error
+       (message (error-message-string err))
+       (when (tab-bar-tabs)
+         (tab-bar-close-tab))
+       (unless tab-mode-was-enabled
+         (tab-bar-mode -1))))))
 
 (defun magda/match-paren (arg)
   (interactive "p")
@@ -173,13 +203,10 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
   :config
   (wrap-region-global-mode 1)
 
-  (wrap-region-add-wrapper "(" ")" "p")
   (wrap-region-add-wrapper "(" ")" "(")
   (wrap-region-add-wrapper "(" ")" ")")
-  (wrap-region-add-wrapper "[" "]" "b")
   (wrap-region-add-wrapper "[" "]" "[")
   (wrap-region-add-wrapper "[" "]" "]")
-  (wrap-region-add-wrapper "{" "}" "s")
   (wrap-region-add-wrapper "{" "}" "{")
   (wrap-region-add-wrapper "{" "}" "}")
   (wrap-region-add-wrapper "\"" "\"")
@@ -206,6 +233,7 @@ Does not modify `compile-command`, just passes a wrapped string to the original 
 (global-set-key (kbd "C-c v") (lambda () (interactive) (split-window-right) (other-window 1)))
 (global-set-key (kbd "C-c s") (lambda () (interactive) (split-window-below) (other-window 1)))
 (global-set-key (kbd "C-c g r") 'revert-buffer)
+(global-set-key (kbd "C-x g") 'magda/magit-status-temp-tab)
 
 (global-set-key (kbd "C-c =") 'enlarge-window)
 (global-set-key (kbd "C-c -") 'shrink-window)
