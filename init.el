@@ -47,8 +47,12 @@
              (args (split-string-and-unquote wrapped "\\\\ ")))
         (setq compile-command (string-join args " "))))))
 
+(defun magda/smaller-font ()
+    (face-remap-add-relative 'default :height 0.85))
+
 (advice-add 'compile :around 'magda/compile-wrap-login-shell)
 (add-hook 'compilation-mode-hook 'magda/strip-login-shell-hook)
+(add-hook 'compilation-mode-hook 'magda/smaller-font)
 
 (defun magda/magit-status-temp-tab ()
   "Open Magit in a temporary tab that closes automatically.
@@ -126,6 +130,9 @@ and closes the tab when quitting or killing Magit."
 (setq-default indent-tabs-mode nil)
 (setq-default tab-width 4)
 (setq-default buffer-file-coding-system 'unix)
+(setq whitespace-style '(trailing lines space-before-tab
+                                  indentation empty space-after-tab
+                                  missing-newline-at-eof))
 
 (blink-cursor-mode 0)
 (global-display-line-numbers-mode)
@@ -134,6 +141,7 @@ and closes the tab when quitting or killing Magit."
 (menu-bar-mode 0)
 (show-paren-mode 1)
 (delete-selection-mode 1)
+(whitespace-mode 1)
 
 (require 'package)
 (require 'use-package)
@@ -235,7 +243,7 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c g r") 'revert-buffer)
 (global-set-key (kbd "C-x g") 'magda/magit-status-temp-tab)
 
-(global-set-key (kbd "C-c =") 'enlarge-window)
+(global-set-key (kbd "C-c +") 'enlarge-window)
 (global-set-key (kbd "C-c -") 'shrink-window)
 (global-set-key (kbd "C-c <") 'enlarge-window-horizontally)
 (global-set-key (kbd "C-c >") 'shrink-window-horizontally)
@@ -247,6 +255,7 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c r") 'undo-redo)
 (global-set-key (kbd "C-o")   'pop-global-mark)
 (global-set-key (kbd "C-c C-c") 'compile)
+(global-set-key (kbd "C-c TAB") 'indent-relative)
 
 (global-unset-key (kbd "C-z"))
 (global-unset-key (kbd "C-x C-b"))
