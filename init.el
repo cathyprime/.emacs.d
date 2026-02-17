@@ -117,8 +117,6 @@ and closes the tab when quitting or killing Magit."
 (setq create-lockfiles nil)
 
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
-(setq dired-isearch-filenames 'dwim)
-(setq dired-listing-switches "-lah --group-directories-first --time-style=long-iso -v")
 (setq display-line-numbers-type t)
 (setq ring-bell-function 'ignore)
 (setq split-width-threshold nil)
@@ -221,6 +219,14 @@ and closes the tab when quitting or killing Magit."
   (wrap-region-add-wrapper "'" "'")
   (wrap-region-add-wrapper "*" "*"))
 
+(use-package dired
+  :ensure nil
+  :config
+  (setq dired-use-ls-dired t)
+  (setq dired-isearch-filenames 'dwim)
+  (setq ls-lisp-use-insert-directory-program t)
+  (setq dired-listing-switches "-lahv --group-directories-first --time-style=long-iso"))
+
 (load-file custom-file)
 (put 'narrow-to-region 'disabled nil)
 (load-theme 'modus-operandi-tinted t)
@@ -241,7 +247,6 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c v") (lambda () (interactive) (split-window-right) (other-window 1)))
 (global-set-key (kbd "C-c s") (lambda () (interactive) (split-window-below) (other-window 1)))
 (global-set-key (kbd "C-c g r") 'revert-buffer)
-(global-set-key (kbd "C-x g") 'magda/magit-status-temp-tab)
 
 (global-set-key (kbd "C-c +") 'enlarge-window)
 (global-set-key (kbd "C-c -") 'shrink-window)
