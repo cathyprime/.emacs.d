@@ -112,6 +112,10 @@ and closes the tab when quitting or killing Magit."
       (set-window-buffer new-win buf)
       (select-window new-win))))
 
+(defun trim ()
+  (interactive)
+  (delete-trailing-whitespace))
+
 (blink-cursor-mode)
 (setq make-backup-files nil)
 (setq create-lockfiles nil)
@@ -124,14 +128,14 @@ and closes the tab when quitting or killing Magit."
 (setq lazy-count-prefix-format "(%s/%s) ")
 (setq inhibit-startup-screen t)
 (setq search-whitespace-regexp ".*?")
-(prefer-coding-system 'utf-8-unix)
-(setq-default indent-tabs-mode nil)
-(setq-default tab-width 4)
-(setq-default buffer-file-coding-system 'unix)
 (setq whitespace-style '(trailing lines space-before-tab
                                   indentation empty space-after-tab
                                   missing-newline-at-eof))
-
+(setq-default indent-tabs-mode nil)
+(setq-default tab-width 4)
+(setq-default buffer-file-coding-system 'unix)
+(setq-default show-trailing-whitespace t)
+(prefer-coding-system 'utf-8-unix)
 (blink-cursor-mode 0)
 (global-display-line-numbers-mode)
 (scroll-bar-mode 0)
@@ -139,7 +143,7 @@ and closes the tab when quitting or killing Magit."
 (menu-bar-mode 0)
 (show-paren-mode 1)
 (delete-selection-mode 1)
-(whitespace-mode 1)
+(global-whitespace-mode 1)
 
 (require 'package)
 (require 'use-package)
