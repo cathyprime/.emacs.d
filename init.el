@@ -231,6 +231,22 @@ and closes the tab when quitting or killing Magit."
   (setq ls-lisp-use-insert-directory-program t)
   (setq dired-listing-switches "-lahv --group-directories-first --time-style=long-iso"))
 
+(use-package completion-preview
+  :ensure nil
+  :hook (prog-mode . completion-preview-mode)
+  :bind (:map completion-preview-active-mode-map
+              ("TAB" . completion-preview-insert)
+              ("C-y" . completion-preview-insert)))
+
+(use-package cape
+  :ensure t
+  :config
+  (dolist (hook '(prog-mode-hook text-mode-hook c-mode-hook c++-mode-hook))
+    (add-hook hook (lambda ()
+                     (add-to-list 'completion-at-point-functions 'cape-dabbrev)
+                     (add-to-list 'completion-at-point-functions 'cape-keyword)
+                     (add-to-list 'completion-at-point-functions 'cape-file)))))
+
 (load-file custom-file)
 (put 'narrow-to-region 'disabled nil)
 (load-theme 'modus-operandi-tinted t)
@@ -265,6 +281,7 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-o")   'pop-global-mark)
 (global-set-key (kbd "C-c C-c") 'compile)
 (global-set-key (kbd "C-c TAB") 'indent-relative)
+(global-set-key (kbd "C-<tab>") 'completion-at-point)
 
 (global-unset-key (kbd "C-z"))
 (global-unset-key (kbd "C-x C-b"))
