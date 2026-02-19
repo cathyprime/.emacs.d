@@ -48,7 +48,7 @@
         (setq compile-command (string-join args " "))))))
 
 (defun magda/smaller-font ()
-    (face-remap-add-relative 'default :height 0.85))
+  (face-remap-add-relative 'default :height 0.85))
 
 (advice-add 'compile :around 'magda/compile-wrap-login-shell)
 (add-hook 'compilation-mode-hook 'magda/strip-login-shell-hook)
@@ -264,8 +264,8 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c j")   'join-line)
 (global-set-key (kbd "C-c =")   'balance-windows)
 (global-set-key (kbd "C-c C-=") 'indent-region)
-(global-set-key (kbd "C-c v") (lambda () (interactive) (split-window-right) (other-window 1)))
-(global-set-key (kbd "C-c s") (lambda () (interactive) (split-window-below) (other-window 1)))
+(global-set-key (kbd "C-c v")   (lambda () (interactive) (split-window-right) (other-window 1)))
+(global-set-key (kbd "C-c s")   (lambda () (interactive) (split-window-below) (other-window 1)))
 (global-set-key (kbd "C-c g r") 'revert-buffer)
 
 (global-set-key (kbd "C-c +") 'enlarge-window)
@@ -273,15 +273,13 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c <") 'enlarge-window-horizontally)
 (global-set-key (kbd "C-c >") 'shrink-window-horizontally)
 
-(global-set-key (kbd "M-&")   'with-editor-async-shell-command)
-(global-set-key (kbd "C-,")   'magda/duplicate-line)
-(global-set-key (kbd "<f4>")  'ibuffer)
-(global-set-key (kbd "C-c u") 'undo-only)
-(global-set-key (kbd "C-c r") 'undo-redo)
-(global-set-key (kbd "C-o")   'pop-global-mark)
+(global-set-key (kbd "M-&")     'with-editor-async-shell-command)
+(global-set-key (kbd "C-,")     'magda/duplicate-line)
+(global-set-key (kbd "C-x C-b") 'ibuffer)
+(global-set-key (kbd "C-c u")   'undo-only)
+(global-set-key (kbd "C-c r")   'undo-redo)
+(global-set-key (kbd "C-o")     'pop-global-mark)
 (global-set-key (kbd "C-c C-c") 'compile)
 (global-set-key (kbd "C-c TAB") 'indent-relative)
 (global-set-key (kbd "C-<tab>") 'completion-at-point)
-
 (global-unset-key (kbd "C-z"))
-(global-unset-key (kbd "C-x C-b"))
