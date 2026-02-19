@@ -1,8 +1,19 @@
 ;; -*- lexical-binding: t; -*-
 (setq custom-file "~/.emacs.d/custom.el")
+(require 'package)
+(require 'use-package)
+(package-initialize)
 
 (add-to-list 'package-archives
 			 '("melpa" . "https://melpa.org/packages/") t)
+
+(defun magda/theme-randomizer ()
+  (interactive)
+  (let ((chosen-theme (seq-random-elt '(ef-summer ef-kassio ef-cyprus
+                                        ef-arbutus ef-tritanopia-light
+                                        ef-duo-light modus-operandi-tinted))))
+    (message "Using `%s` theme" chosen-theme)
+    (load-theme chosen-theme t)))
 
 (defun magda/fonts ()
   (interactive)
@@ -116,11 +127,8 @@ and closes the tab when quitting or killing Magit."
   (interactive)
   (delete-trailing-whitespace))
 
-(blink-cursor-mode)
 (setq make-backup-files nil)
 (setq create-lockfiles nil)
-
-(add-to-list 'default-frame-alist '(fullscreen . maximized))
 (setq display-line-numbers-type t)
 (setq ring-bell-function 'ignore)
 (setq split-width-threshold nil)
@@ -135,6 +143,8 @@ and closes the tab when quitting or killing Magit."
 (setq-default tab-width 4)
 (setq-default buffer-file-coding-system 'unix)
 (setq-default show-trailing-whitespace t)
+(blink-cursor-mode)
+(add-to-list 'default-frame-alist '(fullscreen . maximized))
 (prefer-coding-system 'utf-8-unix)
 (blink-cursor-mode 0)
 (global-display-line-numbers-mode)
@@ -145,8 +155,6 @@ and closes the tab when quitting or killing Magit."
 (delete-selection-mode 1)
 (global-whitespace-mode 1)
 
-(require 'package)
-(require 'use-package)
 (require 'ansi-color)
 
 (load "~/.emacs.d/simpc.el")
@@ -176,6 +184,9 @@ and closes the tab when quitting or killing Magit."
   :ensure t)
 
 (use-package modus-themes
+  :ensure t)
+
+(use-package ef-themes
   :ensure t)
 
 (use-package wgrep
@@ -228,7 +239,7 @@ and closes the tab when quitting or killing Magit."
   :config
   (setq dired-use-ls-dired t)
   (setq dired-isearch-filenames 'dwim)
-  (setq ls-lisp-use-insert-directory-program t)
+  (setq ls-lisp-use-insert-directory-program     t)
   (setq dired-listing-switches "-lahv --group-directories-first --time-style=long-iso"))
 
 (use-package completion-preview
@@ -249,7 +260,6 @@ and closes the tab when quitting or killing Magit."
 
 (load-file custom-file)
 (put 'narrow-to-region 'disabled nil)
-(load-theme 'modus-operandi-tinted t)
 
 (windmove-default-keybindings)
 (global-set-key (kbd "%") 'magda/match-paren)
@@ -282,4 +292,7 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c C-c") 'compile)
 (global-set-key (kbd "C-c TAB") 'indent-relative)
 (global-set-key (kbd "C-<tab>") 'completion-at-point)
+
 (global-unset-key (kbd "C-z"))
+
+(magda/theme-randomizer)
