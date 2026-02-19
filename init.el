@@ -12,8 +12,8 @@
   (let ((chosen-theme (seq-random-elt '(ef-summer ef-kassio ef-cyprus
                                         ef-arbutus ef-tritanopia-light
                                         ef-duo-light modus-operandi-tinted))))
-    (message "Using `%s` theme" chosen-theme)
-    (load-theme chosen-theme t)))
+    (load-theme chosen-theme t)
+    (message "Using `%s` theme" chosen-theme)))
 
 (defun magda/fonts ()
   (interactive)
@@ -296,3 +296,4 @@ and closes the tab when quitting or killing Magit."
 (global-unset-key (kbd "C-z"))
 
 (magda/theme-randomizer)
+(put 'upcase-region 'disabled nil)
