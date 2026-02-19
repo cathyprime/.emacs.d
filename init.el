@@ -36,8 +36,6 @@
     (forward-char column)))
 
 (add-hook 'compilation-filter-hook 'magda/colorize-buffer)
-(add-hook 'after-init-hook (lambda ()
-							 (load (locate-user-emacs-file "os.el") t)))
 
 (defun magda/compile-wrap-login-shell (orig-fun &rest args)
   "Wrap the compile command in `bash --login -c` only for plink TRAMP projects."
