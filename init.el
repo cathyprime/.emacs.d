@@ -2,10 +2,11 @@
 (setq custom-file "~/.emacs.d/custom.el")
 (require 'package)
 (require 'use-package)
-(package-initialize)
 
 (add-to-list 'package-archives
 			 '("melpa" . "https://melpa.org/packages/") t)
+
+(package-initialize)
 
 (defun magda/theme-randomizer ()
   (interactive)
