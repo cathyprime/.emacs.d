@@ -1,5 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 (setq custom-file "~/.emacs.d/custom.el")
+(load custom-file 'noerror)
 (require 'package)
 (require 'use-package)
 
