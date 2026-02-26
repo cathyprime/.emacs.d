@@ -123,6 +123,15 @@ and closes the tab when quitting or killing Magit."
       (set-window-buffer new-win buf)
       (select-window new-win))))
 
+(defun magda/vertico-find-file-split (split-fn)
+  (vertico-insert)
+  (let ((file (minibuffer-contents)))
+    (run-at-time 0 nil (lambda ()
+                         (funcall split-fn)
+                         (other-window 1)
+                         (find-file file)))
+    (abort-minibuffers)))
+
 (defun trim ()
   (interactive)
   (delete-trailing-whitespace))
@@ -292,6 +301,13 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c C-c") 'compile)
 (global-set-key (kbd "C-c TAB") 'indent-relative)
 (global-set-key (kbd "C-<tab>") 'completion-at-point)
+(define-key vertico-map (kbd "C-v")
+  (lambda () (interactive)
+    (magda/vertico-find-file-split 'split-window-right)))
+
+(define-key vertico-map (kbd "C-s")
+  (lambda () (interactive)
+    (magda/vertico-find-file-split 'split-window-below)))
 
 (global-unset-key (kbd "C-z"))
 
