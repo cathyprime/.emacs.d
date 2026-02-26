@@ -301,6 +301,7 @@ and closes the tab when quitting or killing Magit."
 (global-set-key (kbd "C-c C-c") 'compile)
 (global-set-key (kbd "C-c TAB") 'indent-relative)
 (global-set-key (kbd "C-<tab>") 'completion-at-point)
+(global-set-key (kbd "C-x C-q") 'view-mode)
 (define-key vertico-map (kbd "C-v")
   (lambda () (interactive)
     (magda/vertico-find-file-split 'split-window-right)))
