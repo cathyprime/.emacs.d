@@ -314,3 +314,10 @@ and closes the tab when quitting or killing Magit."
 
 (magda/theme-randomizer)
 (put 'upcase-region 'disabled nil)
+
+(add-hook 'python-mode-hook
+          (lambda ()
+            (when (tramp-tramp-file-p default-directory)
+              (auto-save-mode -1)
+              (eldoc-mode -1)
+              (setq-local make-backup-files nil))))
