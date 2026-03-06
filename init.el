@@ -1,11 +1,10 @@
 ;; -*- lexical-binding: t; -*-
+(setq gc-cons-threshold (* 100 1024 1024))
 (setq custom-file "~/.emacs.d/custom.el")
 (load custom-file 'noerror)
+(require 'tramp)
 (require 'package)
 (require 'use-package)
-
-(add-to-list 'package-archives
-			 '("melpa" . "https://melpa.org/packages/") t)
 
 (package-initialize)
 
@@ -64,6 +63,10 @@
 (advice-add 'compile :around 'magda/compile-wrap-login-shell)
 (add-hook 'compilation-mode-hook 'magda/strip-login-shell-hook)
 (add-hook 'compilation-mode-hook 'magda/smaller-font)
+(add-hook 'tramp-before-open-hook
+          (lambda () (setq gc-cons-threshold (* 100 1024 1024))))
+(add-hook 'tramp-after-open-hook
+          (lambda () (setq gc-cons-threshold (* 8 1024 1024))))
 
 (defun magda/magit-status-temp-tab ()
   "Open Magit in a temporary tab that closes automatically.
@@ -136,6 +139,28 @@ and closes the tab when quitting or killing Magit."
   (interactive)
   (delete-trailing-whitespace))
 
+(connection-local-set-profile-variables
+ 'Zone_16-profile
+ '((explicit-shell-file-name . "/bin/bash")
+   (explicit-bash-args . ("-l"))))
+
+(connection-local-set-profiles
+ '(:application tramp :machine "Zone_16")
+ 'Zone_16-profile)
+
+(setq tramp-use-scp-direct-remote-copying t)
+(setq remote-file-name-inhibit-auto-save-visited t)
+(setq tramp-allow-unsafe-temporary-files t)
+(setq tramp-completion-reread-directory-timeout nil)
+(setq vc-ignore-dir-regexp
+      (format "%s\\|%s" vc-ignore-dir-regexp tramp-file-name-regexp))
+
+(when (eq system-type 'windows-nt)
+  (setq-default explicit-shell-file-name "c:/Program Files/PowerShell/7/pwsh.exe")
+  (setq-default explicit-pwsh-args '("-NoLogo")))
+(setq shell-history-file-name "~/.emacs.d/.history")
+(savehist-mode 1)
+(setq auto-save-default nil)
 (setq make-backup-files nil)
 (setq create-lockfiles nil)
 (setq display-line-numbers-type t)
@@ -318,6 +343,7 @@ and closes the tab when quitting or killing Magit."
 (add-hook 'python-mode-hook
           (lambda ()
             (when (tramp-tramp-file-p default-directory)
-              (auto-save-mode -1)
               (eldoc-mode -1)
               (setq-local make-backup-files nil))))
+
+(setq gc-cons-threshold (* 8 1024 1024))
