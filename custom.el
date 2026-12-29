@@ -16,9 +16,9 @@
      "9113a2a0e6f13b8fe851c6c5a9b2a1a9608b9aae28b411c81211315b2e312007"
      default))
  '(package-selected-packages
-   '(cape cmake-mode ef-themes esxml ivy kv magit marginalia move-text
-          multiple-cursors objed orderless projectile vertico wgrep
-          wrap-region)))
+   '(cape cmake-mode d-mode ef-themes esxml ivy kv magit marginalia
+          move-text multiple-cursors objed orderless projectile
+          vertico wgrep wrap-region zig-mode)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
